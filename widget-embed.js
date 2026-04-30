@@ -55,15 +55,43 @@
       "position:fixed",
       "bottom:0",
       "right:0",
-      "width:400px",
-      "height:680px",
-      "max-width:100vw",
-      "max-height:100vh",
+      "width:450px",
+      "height:750px",
       "border:0",
       "z-index:2147483647",
-      "background:transparent",
-      "color-scheme:light",
+      "background:none",
+      "pointer-events:none", // Start non-blocking
+      "overflow:hidden",
     ].join(";") + ";";
+    iframe.setAttribute("allowtransparency", "true");
+
+    var isOpen = false;
+    window.addEventListener("message", function (event) {
+      if (event.origin !== embedHost) return;
+      if (event.data && event.data.type === "chatbot-state") {
+        isOpen = !!event.data.isOpen;
+      }
+    });
+
+    // Toggle pointer-events based on mouse/touch position to prevent blocking
+    function updatePointerEvents(e) {
+      var x = e.clientX || (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+      var y = e.clientY || (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
+      
+      var w = window.innerWidth;
+      var h = window.innerHeight;
+      var isMobile = w < 600;
+
+      var hitW = isOpen ? (isMobile ? w : 450) : 110;
+      var hitH = isOpen ? (isMobile ? h : 750) : 110;
+
+      var isOver = x > w - hitW && y > h - hitH;
+      iframe.style.pointerEvents = isOver ? "auto" : "none";
+    }
+
+    document.addEventListener("mousemove", updatePointerEvents);
+    document.addEventListener("touchstart", updatePointerEvents, { passive: true });
+
     document.body.appendChild(iframe);
   }
 

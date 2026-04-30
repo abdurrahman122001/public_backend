@@ -7,14 +7,62 @@
     <title>Chatbot Widget</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style>
-      html, body { background: transparent !important; margin: 0; padding: 0; }
-      #widget-root { position: fixed; inset: 0; pointer-events: none; }
-      #widget-root > * { pointer-events: auto; }
+      /* Aggressive transparency for all root elements */
+      :root, html, body { 
+        background: transparent !important; 
+        background-color: transparent !important;
+        margin: 0; 
+        padding: 0; 
+        overflow: hidden; 
+        -webkit-tap-highlight-color: transparent;
+      }
+      #widget-root { 
+        position: fixed; 
+        bottom: 20px; 
+        right: 20px; 
+        width: 80px; 
+        height: 80px; 
+        pointer-events: auto; /* Re-enables clicks for the actual widget content */
+        transition: all 0.3s ease;
+        z-index: 2147483647;
+      }
+      #widget-root.open {
+        width: 400px;
+        height: 680px;
+        bottom: 0;
+        right: 0;
+      }
     </style>
     <script type="module" crossorigin src="./assets/embed-B9YMcpGe.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/notificationSound-DQtG1Eh8.js">
   </head>
   <body>
     <div id="widget-root"></div>
+    <script>
+      (function() {
+        const root = document.getElementById('widget-root');
+        const notifyState = () => {
+          const isOpen = root.classList.contains('open');
+          window.parent.postMessage({
+            type: 'chatbot-state',
+            isOpen: isOpen
+          }, '*');
+        };
+
+        // Watch for class changes (open/close)
+        const observer = new MutationObserver((mutations) => {
+          mutations.forEach((mutation) => {
+            if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+              notifyResize();
+            }
+          });
+        });
+
+        observer.observe(root, { attributes: true });
+
+        // Initial call
+        notifyResize();
+      })();
+    </script>
   </body>
 </html>
